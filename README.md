@@ -1,8 +1,13 @@
 # STools
 
-SinE 原生 Windows 精密工具箱与跨端互联套件。
+[![Latest Release](https://img.shields.io/github/v/release/SinEAI/STools-For-Win?label=Release&color=FFC72C)](https://github.com/SinEAI/STools-For-Win/releases/latest)
+[![CI](https://github.com/SinEAI/STools-For-Win/actions/workflows/ci.yml/badge.svg)](https://github.com/SinEAI/STools-For-Win/actions/workflows/ci.yml)
+![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-191919)
+![License](https://img.shields.io/badge/License-Source--Available%20(Personal%20Free)-434343)
 
-桌面端采用 **C# / .NET 10 NativeAOT + 纯 Win32 / Direct2D / DirectWrite / WIC 原生自绘宿主** 构建（零 WinUI / WPF / WinForms / GDI+ / 托管运行时依赖，极小体积、极低后台资源占用与瞬时热键响应）；跨设备互联收敛为独立的 **SLink-Core 加密内核（Wire v2，通信域 `com.sineai.stools`）**，通过 C99 ABI 对接桌面宿主。
+**SinE 原生 Windows 免费轻量效率工具箱与跨端互联套件** —— 将**快速启动与 NTFS 全盘文件秒搜、离线高精度 OCR 屏幕贴图翻译、DPAPI 加密剪贴板历史、外接显示器亮度与触控板三指拖动、局域网文件投送与无线键鼠共享、右键菜单与文件占用解锁**收敛到一个纯原生桌面应用中。
+
+桌面端采用 **C# / .NET 10 NativeAOT + 纯 Win32 / Direct2D / DirectWrite / WIC 原生自绘宿主** 构建（零 Electron / WebView2 / WinUI / WPF / WinForms / 外部运行时依赖）；跨设备互联由独立的 **SLink-Core 加密内核（Wire v2，通信域 `com.sineai.stools`）** 通过 C99 ABI 驱动。
 
 <p align="center">
   <img src="docs/images/home.png" alt="STools 主界面" width="820" />
@@ -17,10 +22,27 @@ SinE 原生 Windows 精密工具箱与跨端互联套件。
 
 ---
 
+## 核心特性与实测指标
+
+| 维度 | 表现 |
+| :--- | :--- |
+| **极小体积与零依赖** | 标准安装包约 **11 MB**，编译为原生 x64 机器码，无需预装 .NET 运行时或 WebView2 |
+| **极低后台占用** | 关闭窗口即销毁并释放界面显存，后台静默常驻约 **3–5 MB 内存**；各工具独立启停，未开启模块零钩子、零开销 |
+| **本地优先与隐私可控** | 个人免费使用、源码公开可审计；支持一键**纯离线模式**、DPAPI 本机加密剪贴板与离线高精度 OCR |
+| **云端直编与可验证更新** | 全部正式安装包均由 GitHub Actions 云端从本仓库公开源码直接编译发布并附带 SLSA 构建溯源证明；应用内支持一键校验 SHA-256 更新 |
+
+**适合哪些用户？**
+- 希望用一个极轻原生工具替代同时在后台常驻多个零散小工具（全盘文件搜索、截图翻译、剪贴板管理、外接屏调光、局域网传文件/键鼠共享、文件解锁等）的 Windows 10/11 用户；
+- 在意内存占用、启动速度与高 DPI 锐利渲染，不希望常用工具依赖 Electron / 浏览器内核的用户；
+- 注重隐私边界、希望本地数据可查可控、支持纯离线运行与自定义 AI 模型（DeepSeek、阿里云百炼、任意 OpenAI 兼容接口或本地 Ollama）的开发者与效率用户。
+
+---
+
 ## 下载与安装
 
 - **获取最新版本**：前往 [GitHub Releases](https://github.com/SinEAI/STools-For-Win/releases/latest)
 - **系统要求**：Windows 10（2004 / Build 19041 及以上）或 Windows 11 x64
+- **后续升级**：安装后可在「设置 → 常规」检查更新并一键下载升级（强制校验官方域名与 SHA-256 哈希后拉起安装程序平滑覆盖，个人配置与数据完整保留）
 
 | 分发包 | 说明 |
 | :--- | :--- |
@@ -41,7 +63,7 @@ SinE 原生 Windows 精密工具箱与跨端互联套件。
 | 模块 | 默认状态 | 核心能力 | 默认快捷键 |
 | :--- | :--- | :--- | :--- |
 | **搜索与启动** | 默认开启 | 应用、文件（紧凑 mmap NTFS 快照 + 全拼/首字母匹配）、系统设置毫秒检索；内联算式即时求值；自然意图路由（本地无强命中自动给出翻译/随手搜候补，接空格+`fy` 停顿直译、接 `ai` 或 `Alt+Enter` 联网问答） | `Alt+Space` |
-| **屏幕翻译** | 默认开启 | 1:1 物理像素零闪烁框选 / 全屏原位贴图、外置高 DPI 悬浮操作条、多贴图并存拖动对照、空格/方向键 0ms 切换模式；开箱即用原生系统 OCR，首次启动自动后台校验并配置 SinE 共享 `PP-OCRv5 Mobile` 离线高精度引擎（存放在 `%LOCALAPPDATA%\SinE\Shared\Ocr\PP-OCRv5`，与 SWork 等 SinE 应用共用），也支持离线包手动导入 | `Alt+W`（框选）<br>`Alt+Q`（全屏） |
+| **屏幕翻译** | 默认开启 | 1:1 物理像素零闪烁框选 / 全屏原位贴图、外置高 DPI 悬浮操作条、多贴图并存拖动对照、空格/方向键 0ms 切换模式；开箱即用原生系统 OCR，首次启动自动后台校验并配置 SinE 共享 `PP-OCRv5 Mobile` 离线高精度引擎（存放在 `%LOCALAPPDATA%\SinE\Shared\Ocr\PP-OCRv5`，与同系列 SinE 应用共用），也支持离线包手动导入 | `Alt+W`（框选）<br>`Alt+Q`（全屏） |
 | **剪贴板历史** | 默认开启 | 分栏预览浮窗（`Alt+1~9` 速贴、全文预览、备注编辑、固定短语）、DPAPI 加密存储（文本/图片/文件列表）、密码管理器自动跳过与版权尾巴净化 | `Alt+V` |
 | **屏幕亮度** | 按需开启 | 笔记本内屏 WMI 与外接显示器 DDC/CI 独立或同步调光、原生分层 OSD 指示器、休眠唤醒自动重刷 | `Alt+Up`<br>`Alt+Down` |
 | **三指拖动** | 按需开启 | 精确式触控板 Raw Input 三指/四指拖动状态机、质心防跳变与抬指续拖宽限 | — |
@@ -69,8 +91,8 @@ SinE 原生 Windows 精密工具箱与跨端互联套件。
 
 - **本地优先**：文件搜索、剪贴板历史（DPAPI 加密存储）、屏幕亮度、三指拖动、本机管理及离线 OCR 均完全在本地运行；诊断日志仅记录状态与错误，不包含剪贴板正文或 API 密钥。
 - **首次启动自动配置离线 OCR**：在默认数据目录且屏幕翻译启用时，若本机 `%LOCALAPPDATA%\SinE\Shared\Ocr\PP-OCRv5` 尚未就绪（且未开启纯离线模式、未固定仅使用系统 OCR），程序会在后台自动从阿里云 ModelScope 与微软官方 ONNX Runtime PyPI / GitHub 镜像拉取约 25 MB 离线模型与运行库，全程强制 SHA-256 校验，不会上传任何本机数据。
-- **纯离线模式**：在「设置 → AI 服务」开启**纯离线模式**后，软件会立即停止所有 AI 请求、在线翻译及后台 OCR 自动下载；本地搜索、剪贴板与已就绪的离线 OCR 不受影响。
-- **按需联网**：关闭纯离线模式时，屏幕翻译的免费 Bing 模式会访问 Bing 公开网页翻译接口；AI 问答/翻译仅向用户自行配置的模型接口发起请求；自动检查更新可在「设置 → 常规」随时关闭。
+- **纯离线模式**：在「设置 → AI 服务」开启**纯离线模式**后，软件会立即停止所有 AI 请求、在线翻译、更新检查及后台 OCR 自动下载；本地搜索、剪贴板与已就绪的离线 OCR 不受影响。
+- **按需联网**：关闭纯离线模式时，免费翻译模式会访问 Bing 公开网页翻译接口；AI 问答/翻译仅向用户自行配置的模型接口发起请求；更新检查可在「设置 → 常规」随时关闭，且安装包下载仅在用户主动点击后从官方 GitHub 域名拉取并强制核验 SHA-256。
 
 ---
 
@@ -113,3 +135,18 @@ STools 采用 **STools Source-Available License**（详见根目录 [LICENSE](LI
 - 允许免费用于**个人非商业用途**、公开源码安全审计以及出于个人学习或提交缺陷反馈目的的本地编译运行；
 - 未经 SinE 事先书面授权，禁止用于任何商业用途，亦禁止换皮、重新打包或对外再分发源码及二进制文件；
 - 所有随包分发或按需下载的第三方开源组件、字体、数据与运行库均继续遵循其原始许可协议，完整清单与原文见 [third_party/NOTICE.md](third_party/NOTICE.md) 与 `third_party/licenses/`。
+
+---
+
+## English Overview
+
+**STools** is a free-for-personal-use, source-available native Windows 10/11 x64 utility suite built with **C# / .NET 10 NativeAOT** and pure **Win32 / Direct2D / DirectWrite / WIC** rendering — zero Electron, WebView2, WPF, or external runtime dependencies (~11 MB installer, ~3–5 MB idle RAM in tray, zero hooks for disabled modules).
+
+- **Instant Launcher & NTFS Search (`Alt+Space`)**: mmap NTFS file search with Pinyin/acronym matching, app launch, inline math, inline translation, and optional AI quick search.
+- **Screen Translation (`Alt+W` / `Alt+Q`)**: 1:1 DPI-accurate overlay translation with Windows OCR and offline `PP-OCRv5 Mobile` (ONNX Runtime), plus optional AI text/vision translation.
+- **Encrypted Clipboard History (`Alt+V`)**: DPAPI-encrypted text, image, and file history with password-manager exclusion, split preview, and pinned snippets.
+- **Display & Input**: WMI/DDC-CI monitor brightness (`Alt+Up`/`Down`) and Precision Touchpad three-finger drag.
+- **Encrypted LAN Interconnect**: `Ed25519 + X25519 + AES-256-GCM` LAN file drop, clipboard sync, and wireless mouse/keyboard sharing.
+- **System Management**: reversible context-menu editor, startup/task manager, Restart Manager file unlocker, and popup-window process locator.
+
+Official installers are built directly by GitHub Actions with verifiable SLSA build provenance (`gh attestation verify STools-*-Setup-win-x64.exe --repo SinEAI/STools-For-Win`) and support SHA-256-verified in-app updates.
