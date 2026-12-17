@@ -1,0 +1,160 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build, Verify & Publish (win-x64)
+    if: github.event.repository.private == false || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve and validate version
+        id: meta
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          [xml]$props = Get-Content -LiteralPath 'Directory.Build.props'
+          $version = [string]$props.Project.PropertyGroup.Version
+          if ([string]::IsNullOrWhiteSpace($version)) { throw 'Directory.Build.props 缺少 Version' }
+          $expectedTag = "v$version"
+          if ('${{ github.ref_type }}' -eq 'tag' -and '${{ github.ref_name }}' -ne $expectedTag) {
+            throw "标签 '${{ github.ref_name }}' 与 Directory.Build.props 版本 '$expectedTag' 不一致"
+          }
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "tag=$expectedTag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Resolved version: $version (tag: $expectedTag)"
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Build.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Cache PP-OCRv5 offline payloads
+        uses: actions/cache@v4
+        with:
+          path: .cache/ppocrv5
+          key: ppocrv5-v2-${{ hashFiles('third_party/PaddleOcrFiles.props') }}
+
+      - name: Ensure Inno Setup 6
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $candidates = @(
+            'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
+            'C:\Program Files\Inno Setup 6\ISCC.exe'
+          )
+          $found = (Get-Command ISCC.exe -ErrorAction SilentlyContinue)?.Source
+          if (-not $found) {
+            $found = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          }
+          if (-not $found) {
+            Write-Host 'Installing Inno Setup 6 via Chocolatey...'
+            choco install innosetup --no-progress -y
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup 安装失败' }
+            $found = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          }
+          if (-not $found) { throw '未找到 ISCC.exe' }
+          Write-Host "Using Inno Setup compiler: $found"
+
+      - name: Run tests and build installer
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File build.ps1 -Installer
+
+      - name: Run headless render and end-to-end smoke checks
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = '${{ steps.meta.outputs.version }}'
+          $exe = Join-Path $PWD "dist\STools-$ver-win-x64\STools.exe"
+          if (-not (Test-Path -LiteralPath $exe)) { throw "未找到发布程序：$exe" }
+          $verifyRoot = Join-Path $env:RUNNER_TEMP 'stools-verify'
+          New-Item -ItemType Directory -Path $verifyRoot -Force | Out-Null
+
+          Write-Host 'Running --render-check ...'
+          $p1 = Start-Process -FilePath $exe -ArgumentList '--render-check', (Join-Path $verifyRoot 'render') -Wait -PassThru
+          if ($p1.ExitCode -ne 0) { throw "--render-check 失败，退出码 $($p1.ExitCode)" }
+
+          Write-Host 'Running --e2e-check ...'
+          $p2 = Start-Process -FilePath $exe -ArgumentList '--e2e-check', (Join-Path $verifyRoot 'e2e') -Wait -PassThru
+          if ($p2.ExitCode -ne 0) { throw "--e2e-check 失败，退出码 $($p2.ExitCode)" }
+
+      - name: Generate build provenance attestations
+        if: startsWith(github.ref, 'refs/tags/v') && github.event.repository.private == false
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/STools-${{ steps.meta.outputs.version }}-Setup-win-x64.exe
+            dist/STools-OCR-PPv5-win-x64.zip
+            dist/STools-${{ steps.meta.outputs.version }}-SHA256SUMS.txt
+
+      - name: Publish GitHub Release (Draft)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $ver = '${{ steps.meta.outputs.version }}'
+          $tag = '${{ github.ref_name }}'
+          $repo = '${{ github.repository }}'
+          $setup = "dist/STools-$ver-Setup-win-x64.exe"
+          $ocr = "dist/STools-OCR-PPv5-win-x64.zip"
+          $sums = "dist/STools-$ver-SHA256SUMS.txt"
+
+          $notes = @(
+            "本版本安装包由 GitHub Actions 从公开源码直接云端编译发布。"
+            ""
+            "### 发布产物"
+            "- ``STools-$ver-Setup-win-x64.exe``：标准安装版（Windows 10 2004+ / Windows 11 x64）"
+            "- ``STools-OCR-PPv5-win-x64.zip``：可选离线高精度 OCR 包（断网或内网环境可在「屏幕翻译」页面手动导入）"
+            "- ``STools-$ver-SHA256SUMS.txt``：SHA-256 校验清单"
+            ""
+            "### 完整性与构建溯源核验"
+            '```powershell'
+            "gh attestation verify STools-$ver-Setup-win-x64.exe --repo $repo"
+            '```'
+          ) -join "`n"
+
+          gh release create $tag $setup $ocr $sums `
+            --draft `
+            --title "STools $tag" `
+            --notes $notes `
+            --generate-notes `
+            --verify-tag
+          if ($LASTEXITCODE -ne 0) { throw 'GitHub Release 草稿创建失败' }
+
+      - name: Upload dry-run build artifacts
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: STools-${{ steps.meta.outputs.version }}-win-x64
+          retention-days: 7
+          path: |
+            dist/STools-${{ steps.meta.outputs.version }}-Setup-win-x64.exe
+            dist/STools-OCR-PPv5-win-x64.zip
+            dist/STools-${{ steps.meta.outputs.version }}-SHA256SUMS.txt

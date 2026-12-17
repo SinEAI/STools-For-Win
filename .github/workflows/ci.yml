@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Release Unit Tests (win-x64)
+    if: github.event.repository.private == false || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Build.props', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Cache PP-OCRv5 test payloads
+        uses: actions/cache@v4
+        with:
+          path: .cache/ppocrv5
+          key: ppocrv5-v2-${{ hashFiles('third_party/PaddleOcrFiles.props') }}
+
+      - name: Prepare PP-OCRv5 test fixtures
+        shell: powershell
+        run: powershell -ExecutionPolicy Bypass -File build.ps1 -PrepareOcrOnly
+
+      - name: Run Release test suite
+        shell: pwsh
+        run: dotnet test tests/STools.Rebuild.Tests/STools.Rebuild.Tests.csproj -c Release -nologo

@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWPF>false</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>STools</AssemblyName>
+    <SelfContained>true</SelfContained>
+    <PublishAot Condition="'$(PublishAot)' == ''">true</PublishAot>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <IlcFoldIdenticalMethodBodies>true</IlcFoldIdenticalMethodBodies>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <GarbageCollectionAdaptationMode>1</GarbageCollectionAdaptationMode>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>../../assets/STools.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../STools.Contracts/STools.Contracts.csproj" />
+    <ProjectReference Include="../STools.Ai/STools.Ai.csproj" />
+    <ProjectReference Include="../STools.Application/STools.Application.csproj" />
+    <ProjectReference Include="../STools.Platform.Windows/STools.Platform.Windows.csproj" />
+    <ProjectReference Include="../Features/Search/STools.Features.Search.csproj" />
+    <ProjectReference Include="../Features/Translation/STools.Features.Translation.csproj" />
+    <ProjectReference Include="../Features/ClipboardHistory/STools.Features.ClipboardHistory.csproj" />
+    <ProjectReference Include="../Features/Brightness/STools.Features.Brightness.csproj" />
+    <ProjectReference Include="../Features/Touchpad/STools.Features.Touchpad.csproj" />
+    <ProjectReference Include="../Features/Interconnect/STools.Features.Interconnect.csproj" />
+    <ProjectReference Include="../Features/ContextMenu/STools.Features.ContextMenu.csproj" />
+    <ProjectReference Include="../Workers/STools.IndexWorker/STools.IndexWorker.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+  <Target Name="StageIndexWorkerOnBuild" AfterTargets="Build">
+    <ItemGroup>
+      <_IndexWorkerFiles Include="../Workers/STools.IndexWorker/bin/$(Configuration)/**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_IndexWorkerFiles)" DestinationFolder="$(OutputPath)Workers/%(RecursiveDir)" SkipUnchangedFiles="true" Condition="'@(_IndexWorkerFiles)' != ''" />
+  </Target>
+  <ItemGroup>
+    <InternalsVisibleTo Include="STools.Desktop" />
+    <InternalsVisibleTo Include="STools.Rebuild.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../assets/STools.ico" Link="STools.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../assets/STools.VisualElementsManifest.xml" Link="STools.VisualElementsManifest.xml" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../assets/Tile150.png" Link="assets/Tile150.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../assets/Tile70.png" Link="assets/Tile70.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../assets/sine/sans/SinESansCommon-VF.otf" Link="assets/sans/SinESansCommon-VF.otf" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../third_party/licenses/*" Link="third_party/licenses/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

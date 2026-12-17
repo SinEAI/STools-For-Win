@@ -1,0 +1,37 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/STools.Ai/STools.Ai.csproj" />
+    <Project Path="src/STools.Application/STools.Application.csproj" />
+    <Project Path="src/STools.Contracts/STools.Contracts.csproj" />
+    <Project Path="src/STools.Desktop/STools.Desktop.csproj" />
+    <Project Path="src/STools.Platform.Windows/STools.Platform.Windows.csproj" />
+  </Folder>
+  <Folder Name="/src/Features/" />
+  <Folder Name="/src/Features/Brightness/">
+    <Project Path="src/Features/Brightness/STools.Features.Brightness.csproj" />
+  </Folder>
+  <Folder Name="/src/Features/ClipboardHistory/">
+    <Project Path="src/Features/ClipboardHistory/STools.Features.ClipboardHistory.csproj" />
+  </Folder>
+  <Folder Name="/src/Features/ContextMenu/">
+    <Project Path="src/Features/ContextMenu/STools.Features.ContextMenu.csproj" />
+  </Folder>
+  <Folder Name="/src/Features/Interconnect/">
+    <Project Path="src/Features/Interconnect/STools.Features.Interconnect.csproj" />
+  </Folder>
+  <Folder Name="/src/Features/Search/">
+    <Project Path="src/Features/Search/STools.Features.Search.csproj" />
+  </Folder>
+  <Folder Name="/src/Features/Touchpad/">
+    <Project Path="src/Features/Touchpad/STools.Features.Touchpad.csproj" />
+  </Folder>
+  <Folder Name="/src/Features/Translation/">
+    <Project Path="src/Features/Translation/STools.Features.Translation.csproj" />
+  </Folder>
+  <Folder Name="/src/Workers/">
+    <Project Path="src/Workers/STools.IndexWorker/STools.IndexWorker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/STools.Rebuild.Tests/STools.Rebuild.Tests.csproj" />
+  </Folder>
+</Solution>

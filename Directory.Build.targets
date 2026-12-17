@@ -1,0 +1,14 @@
+<Project>
+  <!-- Keep the NativeAOT compiler and its runtime on a serviced .NET 10 patch after Sdk.props populates Known* items. -->
+  <ItemGroup>
+    <KnownILCompilerPack Update="Microsoft.DotNet.ILCompiler">
+      <ILCompilerPackVersion Condition="'%(KnownILCompilerPack.TargetFramework)' == 'net10.0'
+          and $([MSBuild]::VersionLessThan('%(KnownILCompilerPack.ILCompilerPackVersion)', '$(NativeAotPatchFloor)'))">$(NativeAotPatchFloor)</ILCompilerPackVersion>
+    </KnownILCompilerPack>
+    <KnownRuntimePack Update="Microsoft.NETCore.App">
+      <LatestRuntimeFrameworkVersion Condition="'%(KnownRuntimePack.TargetFramework)' == 'net10.0'
+          and '%(KnownRuntimePack.RuntimePackLabels)' == 'NativeAOT'
+          and $([MSBuild]::VersionLessThan('%(KnownRuntimePack.LatestRuntimeFrameworkVersion)', '$(NativeAotPatchFloor)'))">$(NativeAotPatchFloor)</LatestRuntimeFrameworkVersion>
+    </KnownRuntimePack>
+  </ItemGroup>
+</Project>

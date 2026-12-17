@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <UseWPF>false</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../STools.Contracts/STools.Contracts.csproj" />
+    <ProjectReference Include="../../STools.Platform.Windows/STools.Platform.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="STools" />
+    <InternalsVisibleTo Include="STools.Desktop" />
+    <InternalsVisibleTo Include="STools.Rebuild.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../../third_party/slink/slink_native.dll" Link="slink_native.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="VerifySLinkSdk" BeforeTargets="PrepareForBuild">
+    <ReadLinesFromFile File="$(RepoRoot)third_party/slink/SHA256">
+      <Output TaskParameter="Lines" PropertyName="SLinkExpectedHash" />
+    </ReadLinesFromFile>
+    <VerifyFileHash File="$(RepoRoot)third_party/slink/slink_native.dll" Hash="$(SLinkExpectedHash)" Algorithm="SHA256" />
+  </Target>
+</Project>

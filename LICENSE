@@ -1,0 +1,97 @@
+STools Source-Available License
+Copyright (c) 2026 SinE. All rights reserved.
+
+================================================================================
+中文说明（与下方英文条款具有同等效力）
+================================================================================
+
+1. 版权归属
+   本仓库中由 SinE 编写的 STools 源代码、界面资产、构建脚本、仓库内锁定的 SinE
+   互联组件（third_party/slink/slink_native.dll）与官方发行二进制文件（以下统称
+   “本软件”）版权归 SinE 所有，保留本许可未明确授予的一切权利。
+
+2. 允许的使用范围（个人非商业）
+   您可以免费：
+   (a) 下载并在个人设备上安装、运行 SinE 官方发布的本软件；
+   (b) 查看、阅读本软件的公开源代码以进行安全审计与个人学习；
+   (c) 仅出于个人学习或向 SinE 提交缺陷反馈之目的，在本地编译并运行本软件。
+
+3. 限制条款（未经书面授权禁止）
+   未经 SinE 事先书面授权，您不得：
+   (a) 将本软件（含修改版或未修改版的源码、可执行程序、动态链接库或安装包）用于
+       任何商业用途，包括但不限于出售、收费分发、捆绑推广、广告变现或作为商业
+       产品/服务的组成部分；
+   (b) 对本软件进行换皮、重新打包或以任何形式对外再分发（公开发布、镜像打包分发
+       或提供修改版源码/二进制下载）；
+   (c) 移除、遮蔽或篡改本软件中的版权声明、品牌标识或第三方许可声明。
+
+4. 第三方组件许可
+   本软件随包分发、静态/动态链接或按需下载的第三方开源组件、字体、数据与运行库
+   均继续遵循其各自的原始许可协议，包括但不限于：
+   - 字体资产 SinESansCommon-VF.otf（SIL OFL 1.1）；
+   - third_party/licenses/Rust-THIRD-PARTY-NOTICES.txt 所列的 Rust 依赖库
+     （MIT / Apache-2.0 / BSD / Unlicense / Unicode-3.0）；
+   - SinE-Icons、SinE-Tokens、mozillazg/pinyin-data、InnoSetup-ChineseSimplified
+     （MIT）；
+   - 可选离线高精度 OCR 运行时与模型：ONNX Runtime（MIT）、PaddleOCR PP-OCRv5
+     Mobile 与 RapidOCR（Apache-2.0）。
+   完整清单与许可原文见 third_party/NOTICE.md 与 third_party/licenses/ 目录。
+
+5. 免责声明
+   本软件按“现状”（AS IS）提供，不附带任何明示或暗示的担保，包括但不限于适销性、
+   特定用途适用性及不侵权的担保。在任何情况下，SinE 均不对因使用或无法使用本软件
+   而产生的任何直接、间接、附带、特殊或后果性损害承担责任。
+
+================================================================================
+English Terms
+================================================================================
+
+1. Ownership
+   All original source code, UI assets, build scripts, the pinned SinE
+   interconnect binary (third_party/slink/slink_native.dll), and official
+   binaries of STools authored by SinE ("the Software") are Copyright (c) 2026
+   SinE. All rights not expressly granted by this License are reserved.
+
+2. Permitted Personal Use
+   Subject to this License, you are granted a non-exclusive, non-transferable,
+   royalty-free license to:
+   (a) Download, install, and run official releases of the Software for personal,
+       non-commercial use;
+   (b) Read and inspect the published source code for security auditing and
+       personal study;
+   (c) Compile and run the Software locally solely for personal study or for
+       reporting bugs to SinE.
+
+3. Restrictions
+   Without prior written permission from SinE, you may NOT:
+   (a) Use the Software (source, binaries, libraries, or installers, modified or
+       unmodified) for any commercial purpose, including sale, paid distribution,
+       bundled promotion, ad monetization, or incorporation into any commercial
+       product or service;
+   (b) Redistribute, republish, rebrand, or repackage the Software in source or
+       binary form, whether modified or unmodified;
+   (c) Remove, obscure, or alter any copyright notice, trademark, or third-party
+       license notice included with the Software.
+
+4. Third-Party Components
+   Third-party open-source components, fonts, data, and redistributable runtimes
+   bundled with, linked by, or optionally downloaded for the Software remain
+   governed by their own respective original licenses, including without
+   limitation:
+   - SinESansCommon-VF.otf font asset (SIL OFL 1.1);
+   - Rust crate dependencies linked into slink_native.dll as listed in
+     third_party/licenses/Rust-THIRD-PARTY-NOTICES.txt
+     (MIT / Apache-2.0 / BSD / Unlicense / Unicode-3.0);
+   - SinE-Icons, SinE-Tokens, mozillazg/pinyin-data, and
+     InnoSetup-ChineseSimplified (MIT);
+   - Optional offline OCR runtime and models: ONNX Runtime (MIT), and
+     PaddleOCR PP-OCRv5 Mobile / RapidOCR (Apache-2.0).
+   Full attribution and license texts are provided in third_party/NOTICE.md and
+   the third_party/licenses/ directory.
+
+5. Disclaimer of Warranty & Limitation of Liability
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL SINE
+   BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR
+   IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

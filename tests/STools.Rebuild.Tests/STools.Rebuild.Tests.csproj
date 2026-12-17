@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWPF>false</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <PlatformTarget>x64</PlatformTarget>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Legacy DPAPI implementation used only to verify compatibility with stored data. -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <ProjectReference Include="../../src/STools.Ai/STools.Ai.csproj" />
+    <ProjectReference Include="../../src/STools.Application/STools.Application.csproj" />
+    <ProjectReference Include="../../src/STools.Contracts/STools.Contracts.csproj" />
+    <ProjectReference Include="../../src/STools.Platform.Windows/STools.Platform.Windows.csproj" />
+    <ProjectReference Include="../../src/Features/Brightness/STools.Features.Brightness.csproj" />
+    <ProjectReference Include="../../src/Features/ClipboardHistory/STools.Features.ClipboardHistory.csproj" />
+    <ProjectReference Include="../../src/Features/Interconnect/STools.Features.Interconnect.csproj" />
+    <ProjectReference Include="../../src/Features/Touchpad/STools.Features.Touchpad.csproj" />
+    <ProjectReference Include="../../src/Features/ContextMenu/STools.Features.ContextMenu.csproj" />
+    <ProjectReference Include="../../src/Features/Search/STools.Features.Search.csproj" />
+    <ProjectReference Include="../../src/Features/Translation/STools.Features.Translation.csproj" />
+  </ItemGroup>
+</Project>

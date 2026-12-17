@@ -1,0 +1,2 @@
+# Preserve license texts from the pinned Cargo sources, including their original line endings.
+third_party/slink/Rust-THIRD-PARTY-NOTICES.txt -text -whitespace

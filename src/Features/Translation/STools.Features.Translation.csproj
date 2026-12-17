@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <UseWPF>false</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../STools.Ai/STools.Ai.csproj" />
+    <ProjectReference Include="../../STools.Contracts/STools.Contracts.csproj" />
+    <ProjectReference Include="../../STools.Platform.Windows/STools.Platform.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="STools.Desktop" />
+    <InternalsVisibleTo Include="STools.Rebuild.Tests" />
+  </ItemGroup>
+</Project>

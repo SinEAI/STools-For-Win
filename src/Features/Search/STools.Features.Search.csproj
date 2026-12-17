@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsAotCompatible>true</IsAotCompatible>
+    <UseWPF>false</UseWPF>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../STools.Contracts/STools.Contracts.csproj" />
+    <ProjectReference Include="../../STools.Platform.Windows/STools.Platform.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="STools" />
+    <InternalsVisibleTo Include="STools.Rebuild.Tests" />
+    <InternalsVisibleTo Include="STools.IndexWorker" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="pinyin-syllables.bin" LogicalName="WinSearch.pinyin-syllables.bin" />
+  </ItemGroup>
+</Project>
