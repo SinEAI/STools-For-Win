@@ -91,12 +91,12 @@ Windows x64 发布需要 .NET 10 SDK 和 MSVC NativeAOT 工具链。常规构建
 powershell -ExecutionPolicy Bypass -File build.ps1 -PrepareOcrOnly
 dotnet test tests/STools.Rebuild.Tests/STools.Rebuild.Tests.csproj -c Release -nologo
 
-# 一键完整构建（发布至 dist\STools-0.6.1-win-x64；加 -Installer 生成标准安装包）
+# 一键完整构建（发布至 dist\STools-0.6.2-win-x64；加 -Installer 生成标准安装包）
 powershell -ExecutionPolicy Bypass -File build.ps1 -Installer
 
 # 隔离环境 UI 渲染快照与端到端自检
-.\dist\STools-0.6.1-win-x64\STools.exe --render-check <输出目录>
-.\dist\STools-0.6.1-win-x64\STools.exe --e2e-check <输出目录>
+.\dist\STools-0.6.2-win-x64\STools.exe --render-check <输出目录>
+.\dist\STools-0.6.2-win-x64\STools.exe --e2e-check <输出目录>
 
 # （维护者专用）仅在更新互联内核时，从独立 SLink-Core 源码重建锁定 SDK
 .\tools\Build-Interconnect.ps1 -Source ..\SLink-Core
