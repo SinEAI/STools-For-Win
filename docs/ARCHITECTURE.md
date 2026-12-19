@@ -19,6 +19,7 @@ STools.slnx
 │   ├── ClipboardHistory               DPAPI 加密历史存储、图片/文件列表捕获、隐私过滤与固定短语
 │   ├── Brightness                     WMI 内屏与 DDC/CI 外屏显示器调光控制
 │   ├── Touchpad                       Raw Input 精确式触控板多指触点跟踪与拖动注入状态机
+│   ├── QrScan                         零依赖纯原生 ISO/IEC 18004 二维码解码、Reed-Solomon 纠错与安全载荷解析
 │   ├── Interconnect                   slink-core P/Invoke 桥接、文件投送命名管道、剪贴板中继与低级键鼠钩子（纯无头业务层）
 │   └── ContextMenu                    右键菜单解析/隐藏、启动项与计划任务治理、Restart Manager 占用解锁与窗口探针
 ├── src/Workers/STools.IndexWorker     冷启动隔离辅助进程（NTFS 快照、Shell 扩展探测、单次提权系统/菜单写入）
@@ -41,7 +42,7 @@ NTFS 索引使用按用户授权的 SYSTEM 任务。代理验证管道对端、�
    - 各工具按启用状态按需挂载系统资源：未开启搜索时不加载索引映射；未开启剪贴板历史或同步剪贴时不挂载剪贴板监听；未开启键鼠共享时不安装低级键鼠钩子；未开启任何互联功能且未打开「我的设备」页时不启动 `slink-core` 网络运行时。
 2. **L2 按需交互层（主窗与热键浮窗）**
    - `MainWindow` 关闭回托盘时销毁窗口并调用 `NativeDraw.TrimWorkingSet()` 释放 Direct2D 瞬态表面与 GDI 缓存。
-   - `SearchWindow`、`ClipboardWindow`、`BrightnessOsd`、`NativeDropdownMenu` 采用 `WS_EX_LAYERED` + 32bpp DIB 离屏合成，收起时立即释放位图缓冲。
+   - `SearchWindow`、`ClipboardWindow`、`BrightnessOsd`、`QrResultOverlay`、`NativeDropdownMenu` 采用 `WS_EX_LAYERED` + 32bpp DIB 离屏合成，收起时立即释放位图缓冲。
    - 主 UI 线程共享单帧 `ID2D1DCRenderTarget`（`DirectWriteText.BeginFrame` / `EndFrame`）；独立 STA 线程覆盖层（如 `WindowCrosshairOverlay`、`KvmStatusOverlay`）不共用主线程 `BeginFrame`，而是在独立不透明子位图上绘制后合成 Alpha 通道。常规文字统一使用带网格对齐的灰度抗锯齿，避免文字边缘出现 RGB 彩边。
    - 排版和控件尺寸使用 DIP，绘制时按窗口所在显示器的 DPI 换算到物理像素。DirectWrite 保留小数像素字号，测量和绘制使用相同的自然字宽，在光栅化时将字形对齐到像素网格。主窗口、对话框、搜索和剪贴板浮窗收到 WM_DPICHANGED 后会重新布局并按新的物理尺寸重绘。
 3. **L3 冷启动隔离子进程层**
