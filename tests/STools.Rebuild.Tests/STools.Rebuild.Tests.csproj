@@ -20,6 +20,7 @@
     <ProjectReference Include="../../src/Features/ClipboardHistory/STools.Features.ClipboardHistory.csproj" />
     <ProjectReference Include="../../src/Features/Interconnect/STools.Features.Interconnect.csproj" />
     <ProjectReference Include="../../src/Features/Touchpad/STools.Features.Touchpad.csproj" />
+    <ProjectReference Include="../../src/Features/QrScan/STools.Features.QrScan.csproj" />
     <ProjectReference Include="../../src/Features/ContextMenu/STools.Features.ContextMenu.csproj" />
     <ProjectReference Include="../../src/Features/Search/STools.Features.Search.csproj" />
     <ProjectReference Include="../../src/Features/Translation/STools.Features.Translation.csproj" />

@@ -5,6 +5,7 @@ using STools.Desktop.NativeUi;
 using STools.Desktop.Ui;
 using STools.Features.ClipboardHistory;
 using STools.Features.Interconnect;
+using STools.Features.QrScan;
 using STools.Features.Search;
 using STools.Features.Translation;
 using STools.Features.Brightness;
@@ -40,6 +41,7 @@ internal sealed class AppHost : IDisposable
     public ClipboardHistoryService Clipboard { get; } = new();
     public BrightnessModule Brightness { get; } = new();
     public ThreeFingerDragModule Touchpad { get; } = new();
+    public QrScanModule QrScan { get; } = new();
     internal InterconnectDesktop Links { get; }
     public InterconnectHub Interconnect => Links.Hub;
     public FileDropTool FileDrop => Interconnect.FileDrop;
@@ -60,6 +62,7 @@ internal sealed class AppHost : IDisposable
     internal ClipboardWindow? ActiveClipboardWindow => _clipboardWindow;
     internal BrightnessOsd ActiveBrightnessOsd => _brightnessOsd;
     private CaptureController? _capture;
+    private QrScanController? _qrScanner;
     private TrayService? _tray;
     internal void SetTrayTooltip(string text) => _tray?.SetTooltip(text);
     private System.Threading.Timer? _idleTrimTimer;
@@ -119,6 +122,11 @@ internal sealed class AppHost : IDisposable
         RegisterTool(Touchpad, w => Touchpad.SettingsReadFailed
             ? ToolPage.SettingsRecovery(this, w, Touchpad, Touchpad.ReloadSettings) : new TouchpadPage(this, w));
 
+        RegisterTool(QrScan, w => QrScan.SettingsReadFailed
+            ? ToolPage.SettingsRecovery(this, w, QrScan, QrScan.ReloadSettings) : new QrScanPage(this, w),
+            new ToolAction("qr.scan", QrScan.Key, "扫描二维码", ScanQrAsync,
+                new(() => QrScan.Settings.Hotkey, QrScan.SetShortcut), InSearch: true, AllowAutoEnable: true, Keywords: ["扫码", "二维码", "qr", "qrcode", "扫一扫"]));
+
         Links.Register();
 
         // 3. Stateless System Management (no switch, scan on open, release on leave)
@@ -151,6 +159,7 @@ internal sealed class AppHost : IDisposable
             if (_clipboardWindow is { IsVisible: true }) { hidAny |= _clipboardWindow.HidePopup(false); }
             if (_main is { Visible: true }) { _main.Hide(); hidAny = true; }
             _brightnessOsd.Close();
+            _qrScanner?.CloseResultOverlay();
             return hidAny;
         });
 
@@ -184,6 +193,10 @@ internal sealed class AppHost : IDisposable
                 _clipboardWindow.Close();
                 _clipboardWindow = null;
             }
+        };
+        QrScan.StateChanged += () =>
+        {
+            if (!QrScan.IsEnabled) _qrScanner?.CloseAll();
         };
 
         Tools.Notification += (title, message) => NotifyUser(title, message, false);
@@ -295,6 +308,7 @@ internal sealed class AppHost : IDisposable
     {
         SyncThemeState();
         _capture = new CaptureController(this);
+        _qrScanner = new QrScanController(this);
         _tray = new TrayService(
             showMain: () => Dispatcher.BeginInvoke(() => ShowMain()),
             buildMenu: BuildTrayMenu,
@@ -357,6 +371,11 @@ internal sealed class AppHost : IDisposable
         if (Tools.Get("ClipboardHistory").Enabled)
         {
             items.Add(new("剪贴板历史", () => Dispatcher.BeginInvoke(() => _ = StartToolActionAsync("ClipboardHistory", "clipboard.open")), Clipboard.Settings.Hotkey));
+            quickCount++;
+        }
+        if (Tools.Get("QrScan").Enabled)
+        {
+            items.Add(new("扫描二维码", () => Dispatcher.BeginInvoke(() => _ = StartToolActionAsync("QrScan", "qr.scan")), QrScan.Settings.Hotkey));
             quickCount++;
         }
         if (quickCount > 0) items.Add(new(null));
@@ -487,6 +506,24 @@ internal sealed class AppHost : IDisposable
 
     private Task CaptureAsync(bool full) => _capture!.StartAsync(full);
 
+    internal Task ScanQrAsync()
+    {
+        _qrScanner ??= new QrScanController(this);
+        return _qrScanner.StartRegionScanAsync();
+    }
+
+    internal Task<QrDecodeResult?> ScanQrClipboardAsync()
+    {
+        _qrScanner ??= new QrScanController(this);
+        return _qrScanner.ScanClipboardImageAsync();
+    }
+
+    internal void PresentQrResult(QrPayload payload, System.Drawing.Rectangle anchor)
+    {
+        _qrScanner ??= new QrScanController(this);
+        _qrScanner.PresentResult(payload, anchor);
+    }
+
     public void Exit()
     {
         if (Exiting) return;
@@ -508,6 +545,7 @@ internal sealed class AppHost : IDisposable
         _brightnessOsd.Dispose();
         Links.StopShellCommands();
         _capture?.Dispose();
+        _qrScanner?.Dispose();
         _searchWindow?.Close();
         _searchWindow = null;
         _clipboardWindow?.Close();

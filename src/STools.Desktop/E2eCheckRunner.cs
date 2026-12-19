@@ -637,7 +637,7 @@ internal static class E2eCheckRunner
 
         var subRoutes = new[]
         {
-            "Search", "Translation", "ClipboardHistory", "Brightness", "ThreeFingerDrag",
+            "Search", "Translation", "ClipboardHistory", "Brightness", "ThreeFingerDrag", "QrScan",
             "FileDrop", "ClipboardSync", "KeyMouse", "Shortcuts", "AiServices"
         };
         foreach (var r in subRoutes)
@@ -791,7 +791,7 @@ internal static class E2eCheckRunner
         curProc.Refresh();
         double wsMb = Math.Round(curProc.WorkingSet64 / (1024.0 * 1024.0), 1);
         double privMb = Math.Round(curProc.PrivateMemorySize64 / (1024.0 * 1024.0), 1);
-        report.Add($"[OK] Flow 4: All 14 pages clicked, compact navigation and keyboard access, ContextMenu Locksmith scanned, Dark/Light switched, 2x destroy/reopen ok");
+        report.Add($"[OK] Flow 4: All 15 pages clicked, compact navigation and keyboard access, ContextMenu Locksmith scanned, Dark/Light switched, 2x destroy/reopen ok");
         report.Add($"[METRIC] Post-E2E Idle Memory after full exercise & destroy: WorkingSet={wsMb} MB, PrivateCommit={privMb} MB");
     }
 

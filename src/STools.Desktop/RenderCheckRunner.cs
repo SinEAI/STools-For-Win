@@ -145,6 +145,7 @@ internal static class RenderCheckRunner
         RenderMain("main_translation_light.png", "Translation", false, selectRowIndex: 1);
         RenderMain("main_clipboard_light.png", "ClipboardHistory", false);
         RenderMain("main_brightness_light.png", "Brightness", false);
+        RenderMain("main_qrscan_light.png", "QrScan", false);
         RenderMain("main_devices_light.png", "Devices", false);
         RenderMain("main_keymouse_light.png", "KeyMouse", false);
         RenderMain("main_contextmenu_light.png", "ContextMenu", false);
@@ -394,8 +395,8 @@ internal static class RenderCheckRunner
             (640, 48f, 24f, 2),
             (1000, 220f, 36f, 3),
             (1366, 220f, 36f, 4),
-            (1920, 220f, 36f, 5),
-            (2752, 220f, 36f, 5),
+            (1920, 220f, 36f, 6),
+            (2752, 220f, 36f, 6),
         ];
         foreach (var (winW, sideW, pad, expectedCols) in homeCases)
         {
@@ -405,8 +406,8 @@ internal static class RenderCheckRunner
 
             var grid = main.CurrentPage!.Root.Children.OfType<UiCardGrid>().Single();
             var cards = grid.Children.Where(c => c.Visible).ToArray();
-            if (cards.Length != 5)
-                throw new InvalidOperationException($"Home card count at {winW} expected 5, got {cards.Length}.");
+            if (cards.Length != 6)
+                throw new InvalidOperationException($"Home card count at {winW} expected 6, got {cards.Length}.");
 
             AssertClose(grid.Bounds.Left, sideW + pad, 1.5f, $"Home({winW}).Grid.Left");
             AssertClose(grid.Bounds.Right, winW - pad, 1.5f, $"Home({winW}).Grid.Right");

@@ -12,7 +12,7 @@ namespace STools.Desktop;
 /// </summary>
 internal sealed class NativeSelectionOverlay : NativeOverlayWindowBase
 {
-    private const string SelectHintText = "拖选要翻译的区域  ·  Esc 取消";
+    private const string DefaultSelectHintText = "拖选要翻译的区域  ·  Esc 取消";
     private const byte DimOverlayAlpha = 95;
     private static readonly Color OuterRimColor = Color.FromArgb(140, 0x14, 0x14, 0x12);
     private static readonly Color SelectionBorderColor = Color.FromArgb(255, 0xFA, 0xC2, 0x32);
@@ -22,6 +22,7 @@ internal sealed class NativeSelectionOverlay : NativeOverlayWindowBase
     private readonly Rectangle _screenBounds;
     private readonly Action<Bitmap, Rectangle> _onSelected;
     private readonly Action _onCancelled;
+    private readonly string _hintText;
     private readonly float _dpiScale;
     private readonly int _borderWidth;
     private readonly RectangleF _hintPillRect;
@@ -38,12 +39,14 @@ internal sealed class NativeSelectionOverlay : NativeOverlayWindowBase
         Bitmap screenshot,
         Rectangle screenBounds,
         Action<Bitmap, Rectangle> onSelected,
-        Action onCancelled)
+        Action onCancelled,
+        string? hintText = null)
         : base(screenBounds, LoadCursorW(0, (nint)32515 /* IDC_CROSS */))
     {
         _screenBounds = screenBounds;
         _onSelected = onSelected;
         _onCancelled = onCancelled;
+        _hintText = string.IsNullOrWhiteSpace(hintText) ? DefaultSelectHintText : hintText;
         _dpiScale = Math.Max(1f, DesktopCapture.GetDpiForRect(screenBounds) / 96f);
         _borderWidth = Math.Max(2, (int)MathF.Round(1.5f * _dpiScale));
 
@@ -51,15 +54,15 @@ internal sealed class NativeSelectionOverlay : NativeOverlayWindowBase
         _dimmed = _bright.CreateDimmedCopy(DimOverlayAlpha);
         Surface.Canvas.CopyAllFrom(_dimmed);
 
-        (_hintPillRect, _hintDirtyRect) = ComputeHintBounds(Surface.Width, Surface.Height, _dpiScale);
+        (_hintPillRect, _hintDirtyRect) = ComputeHintBounds(Surface.Width, Surface.Height, _dpiScale, _hintText);
         DrawHintToSurface();
         ShowAndActivate();
     }
 
-    private static (RectangleF Pill, Rectangle Dirty) ComputeHintBounds(int surfaceW, int surfaceH, float dpi)
+    private static (RectangleF Pill, Rectangle Dirty) ComputeHintBounds(int surfaceW, int surfaceH, float dpi, string hintText)
     {
         float fontPx = 13f * dpi;
-        var textSz = NativeDraw.MeasureText(null, SelectHintText, fontPx, UiFontWeight.Medium);
+        var textSz = NativeDraw.MeasureText(null, hintText, fontPx, UiFontWeight.Medium);
         float w = Math.Max(180f * dpi, textSz.Width + 32f * dpi);
         float h = 36f * dpi;
         float x = MathF.Round((surfaceW - w) * 0.5f);
@@ -96,7 +99,7 @@ internal sealed class NativeSelectionOverlay : NativeOverlayWindowBase
                 NativeDraw.FillRect(g, localPill, Color.FromArgb(242, 0x1A, 0x1A, 0x18));
                 NativeDraw.StrokeInsetBox(g, localPill, 1, Color.FromArgb(72, 255, 255, 255));
                 NativeDraw.FillRect(g, new RectangleF(localPill.X, localPill.Y, MathF.Max(2f, MathF.Round(3f * _dpiScale)), localPill.Height), NativeTheme.Current.AccentFill);
-                NativeDraw.DrawRoleText(g, SelectHintText, localPill, SinE.Typography.SineTextRole.Caption, _dpiScale,
+                NativeDraw.DrawRoleText(g, _hintText, localPill, SinE.Typography.SineTextRole.Caption, _dpiScale,
                     Color.FromArgb(255, 0xF5, 0xF4, 0xF0), strong: true, dark: true, hAlign: StringAlignment.Center);
             }
             finally

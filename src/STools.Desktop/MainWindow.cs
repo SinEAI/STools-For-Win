@@ -147,7 +147,7 @@ internal sealed class MainWindow : IDisposable
     private static (string PageKey, string NavKey, int? SubTab) ResolveRoute(string key) => key switch
     {
         "Home" or "Tools" => ("Home", "Home", null),
-        "Search" or "Translation" or "ClipboardHistory" or "Brightness" or "ThreeFingerDrag" => (key, "Home", null),
+        "Search" or "Translation" or "ClipboardHistory" or "Brightness" or "ThreeFingerDrag" or "QrScan" => (key, "Home", null),
         "Interconnect" or "Devices" => ("Devices", "Devices", 0),
         "FileDrop" => ("Devices", "Devices", 1),
         "ClipboardSync" => ("Devices", "Devices", 2),

@@ -1,6 +1,8 @@
 using System.Diagnostics;
+using System.Drawing;
 using STools.Desktop.NativeUi;
 using STools.Features.Brightness;
+using STools.Platform.Windows;
 
 namespace STools.Desktop.Ui;
 
@@ -202,5 +204,51 @@ internal sealed class TouchpadPage : ToolPage
             if (!token.IsCancellationRequested)
                 Host.Dispatcher.BeginInvoke(() => { _device.Text = ex.Message; Window.Repaint(); });
         }
+    }
+}
+
+internal sealed class QrScanPage : ToolPage
+{
+    public QrScanPage(AppHost h, MainWindow w)
+        : base(h, w, "二维码识别", "框选屏幕中的二维码并解析网址、Wi-Fi 与文本内容。", "QrScan",
+            backLabel: "工具", onBack: () => w.Navigate("Home"))
+    {
+        AddShortcutLink();
+
+        Root.Add(new UiSection("立即识别"));
+        Root.Add(new UiRow(
+            "框选屏幕二维码",
+            "拖选屏幕任意区域解析二维码；结果先预览再由你确认打开或复制。",
+            Command("开始框选", async () =>
+            {
+                if (!h.QrScan.IsEnabled && !h.Tools.SetEnabled("QrScan", true))
+                    throw new InvalidOperationException("无法启用二维码识别模块。");
+                await h.ScanQrAsync();
+            }, style: ButtonStyle.Primary)));
+
+        Root.Add(new UiRow(
+            "识别剪贴板中的图片",
+            "直接解析当前剪贴板里的截图或复制图片，无需重新框选。",
+            Command("识别图片", async () =>
+            {
+                var decoded = await h.ScanQrClipboardAsync();
+                if (decoded == null)
+                {
+                    w.ShowMessage("二维码识别", "当前剪贴板中没有图片，或未检测到可识别的二维码。");
+                    return;
+                }
+                var anchor = Win32.GetWindowRect(w.Handle, out var rect)
+                    ? new Rectangle(rect.Left + (rect.Right - rect.Left) / 2 - 190, rect.Top + 120, 380, 1)
+                    : DesktopCapture.ActiveWorkArea;
+                h.PresentQrResult(decoded.Payload, anchor);
+            })));
+
+        Root.Add(new UiSection("安全说明"));
+        Root.Add(new UiRow(
+            "确认后再打开",
+            "扫出结果不会静默跳转：仅 http / https 网址支持按 Enter 打开，Wi-Fi 会自动拆分网络名与密码，其余内容仅安全展示供复制。",
+            new UiText("本地纯原生解码", 13f, muted: true) { Wrap = false }));
+
+        Refresh();
     }
 }

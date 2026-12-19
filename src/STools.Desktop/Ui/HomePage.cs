@@ -82,6 +82,7 @@ internal sealed class HomePage : ToolPage
         "ClipboardHistory" => "文本图片文件历史与固定短语",
         "Brightness" => "统一或分别调节显示器亮度",
         "ThreeFingerDrag" => "精确触控板多指拖动与选区",
+        "QrScan" => "框选屏幕识别网址、Wi-Fi 与文本",
         _ => state.Service.Description
     };
 

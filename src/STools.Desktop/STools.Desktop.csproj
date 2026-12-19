@@ -26,6 +26,7 @@
     <ProjectReference Include="../Features/ClipboardHistory/STools.Features.ClipboardHistory.csproj" />
     <ProjectReference Include="../Features/Brightness/STools.Features.Brightness.csproj" />
     <ProjectReference Include="../Features/Touchpad/STools.Features.Touchpad.csproj" />
+    <ProjectReference Include="../Features/QrScan/STools.Features.QrScan.csproj" />
     <ProjectReference Include="../Features/Interconnect/STools.Features.Interconnect.csproj" />
     <ProjectReference Include="../Features/ContextMenu/STools.Features.ContextMenu.csproj" />
     <ProjectReference Include="../Workers/STools.IndexWorker/STools.IndexWorker.csproj" ReferenceOutputAssembly="false" Private="false" SkipGetTargetFrameworkProperties="true" />

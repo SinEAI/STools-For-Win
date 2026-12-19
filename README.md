@@ -67,6 +67,7 @@
 | **剪贴板历史** | 默认开启 | 分栏预览浮窗（`Alt+1~9` 速贴、全文预览、备注编辑、固定短语）、DPAPI 加密存储（文本/图片/文件列表）、密码管理器自动跳过与版权尾巴净化 | `Alt+V` |
 | **屏幕亮度** | 按需开启 | 笔记本内屏 WMI 与外接显示器 DDC/CI 独立或同步调光、原生分层 OSD 指示器、休眠唤醒自动重刷 | `Alt+Up`<br>`Alt+Down` |
 | **三指拖动** | 按需开启 | 精确式触控板 Raw Input 三指/四指拖动状态机、质心防跳变与抬指续拖宽限 | — |
+| **二维码识别** | 按需开启 | 零依赖纯本地框选屏幕或解析剪贴板图片二维码；安全结果浮卡先展示域名/内容再确认打开或复制（不静默跳转），支持 Wi-Fi 密码拆分 | `Alt+E` |
 
 ### 2. 设备互联（Rust `slink-core` 加密内核，四场景解耦，按需开启）
 
@@ -145,7 +146,7 @@ STools 采用 **STools Source-Available License**（详见根目录 [LICENSE](LI
 - **Instant Launcher & NTFS Search (`Alt+Space`)**: mmap NTFS file search with Pinyin/acronym matching, app launch, inline math, inline translation, and optional AI quick search.
 - **Screen Translation (`Alt+W` / `Alt+Q`)**: 1:1 DPI-accurate overlay translation with Windows OCR and offline `PP-OCRv5 Mobile` (ONNX Runtime), plus optional AI text/vision translation.
 - **Encrypted Clipboard History (`Alt+V`)**: DPAPI-encrypted text, image, and file history with password-manager exclusion, split preview, and pinned snippets.
-- **Display & Input**: WMI/DDC-CI monitor brightness (`Alt+Up`/`Down`) and Precision Touchpad three-finger drag.
+- **Display & Input**: WMI/DDC-CI monitor brightness (`Alt+Up`/`Down`), Precision Touchpad three-finger drag, and local QR code scanner (`Alt+E`, safe preview card before opening URLs or copying).
 - **Encrypted LAN Interconnect**: `Ed25519 + X25519 + AES-256-GCM` LAN file drop, clipboard sync, and wireless mouse/keyboard sharing.
 - **System Management**: reversible context-menu editor, startup/task manager, Restart Manager file unlocker, and popup-window process locator.
 

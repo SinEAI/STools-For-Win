@@ -19,6 +19,9 @@
   <Folder Name="/src/Features/Interconnect/">
     <Project Path="src/Features/Interconnect/STools.Features.Interconnect.csproj" />
   </Folder>
+  <Folder Name="/src/Features/QrScan/">
+    <Project Path="src/Features/QrScan/STools.Features.QrScan.csproj" />
+  </Folder>
   <Folder Name="/src/Features/Search/">
     <Project Path="src/Features/Search/STools.Features.Search.csproj" />
   </Folder>
