@@ -867,7 +867,7 @@ public static class PaddleOcrPackageManager
     private static HttpClient CreateHttpClient()
     {
         var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) };
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("STools/0.6.2");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("STools/0.6.3");
         return http;
     }
 
